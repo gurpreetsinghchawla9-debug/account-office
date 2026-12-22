@@ -20,12 +20,18 @@
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: 20px;
 }
 
 body {
     background: var(--bg);
     color: var(--white);
     font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+}
+
+button, input, select {
+    font-family: inherit;
 }
 
 .app-container {
@@ -46,6 +52,7 @@ body {
     position: fixed;
     top: 0;
     left: 0;
+    z-index: 10;
 }
 
 .brand {
@@ -128,6 +135,7 @@ nav a.active {
     margin-left: 255px;
     padding: 38px 45px;
     width: calc(100% - 255px);
+    min-width: 0;
 }
 
 .topbar {
@@ -135,6 +143,7 @@ nav a.active {
     align-items: center;
     justify-content: space-between;
     margin-bottom: 45px;
+    gap: 15px;
 }
 
 .topbar p {
@@ -156,6 +165,7 @@ nav a.active {
     border-radius: 6px;
     font-size: 10px;
     letter-spacing: 1px;
+    white-space: nowrap;
 }
 
 /* DASHBOARD */
@@ -190,6 +200,7 @@ nav a.active {
     border-radius: 13px;
     padding: 25px;
     transition: .25s;
+    min-width: 0;
 }
 
 .stat-card:hover {
@@ -207,6 +218,7 @@ nav a.active {
     color: var(--gold-light);
     font-size: 30px;
     margin: 17px 0 9px;
+    overflow-wrap: anywhere;
 }
 
 .stat-card span {
@@ -228,10 +240,142 @@ nav a.active {
     padding: 27px;
     margin-top: 30px;
     min-height: 140px;
+    scroll-margin-top: 20px;
 }
 
 .content-section > p {
     margin-bottom: 18px;
+}
+
+/* FORMS */
+
+.entry-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.entry-form input,
+.entry-form select {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 14px;
+    background: #202020;
+    color: #f5f3ed;
+    border: 1px solid rgba(214,179,106,0.2);
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+}
+
+.entry-form input:focus,
+.entry-form select:focus {
+    border-color: var(--gold);
+}
+
+.entry-form input::placeholder {
+    color: #858585;
+}
+
+.entry-form button {
+    padding: 14px 20px;
+    background: linear-gradient(135deg,#e5c77f,#b58b42);
+    color: #111;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.entry-form button:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+/* RECORDS */
+
+.record-list {
+    margin-top: 20px;
+}
+
+.record {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    background: #1c1c1c;
+    border: 1px solid rgba(214,179,106,0.12);
+    padding: 17px;
+    border-radius: 9px;
+    margin-bottom: 10px;
+}
+
+.record p {
+    color: #aaa;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.record small {
+    display: block;
+    color: #777;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+.record strong {
+    color: #e9d096;
+}
+
+.record strong.income {
+    color: #67d69b;
+}
+
+.record strong.expense {
+    color: #ef8585;
+}
+
+.delete-btn {
+    padding: 8px 12px;
+    background: rgba(220,70,70,.12);
+    color: #ed8585;
+    border: 1px solid rgba(220,70,70,.2);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.delete-btn:hover {
+    background: rgba(220,70,70,.25);
+}
+
+/* SETTLEMENT */
+
+.settlement-card {
+    background: linear-gradient(135deg,#292116,#15120d);
+    padding: 25px;
+    border: 1px solid rgba(214,179,106,.3);
+    border-radius: 12px;
+    margin-top: 20px;
+}
+
+.settlement-card p {
+    color: #c4b38f;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.settlement-card h2 {
+    color: #f1d99c;
+    font-size: 32px;
+    margin: 15px 0;
+}
+
+.settlement-card small {
+    color: #999;
 }
 
 /* FOOTER */
@@ -248,9 +392,13 @@ footer {
     letter-spacing: 1px;
 }
 
-/* MOBILE RESPONSIVE */
+/* RESPONSIVE TABLET & MOBILE */
 
 @media (max-width: 768px) {
+
+    .app-container {
+        display: block;
+    }
 
     .sidebar {
         position: relative;
@@ -274,6 +422,11 @@ footer {
         overflow-x: auto;
         gap: 5px;
         padding-bottom: 5px;
+        scrollbar-width: none;
+    }
+
+    nav::-webkit-scrollbar {
+        display: none;
     }
 
     nav a {
@@ -341,4 +494,9 @@ footer {
     .stats-grid {
         grid-template-columns: 1fr;
     }
+
+    .topbar h1 {
+        font-size: 22px;
+    }
 }
+
