@@ -20,13 +20,53 @@
 
 <style>
 body { visibility:hidden; }
+
 .logout-btn {
-  width:100%; margin-top:18px; padding:12px;
-  border:1px solid #713b48; border-radius:9px;
-  background:#24131a; color:#ff8295;
-  font-weight:700; cursor:pointer;
+  width:100%;
+  margin-top:18px;
+  padding:12px;
+  border:1px solid #713b48;
+  border-radius:9px;
+  background:#24131a;
+  color:#ff8295;
+  font-weight:700;
+  cursor:pointer;
 }
+
 .logout-btn:hover { background:#3b1823; }
+
+.top-logout {
+  padding:11px 18px;
+  border:1px solid #713b48;
+  border-radius:9px;
+  background:#24131a;
+  color:#ff8295;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.top-logout:hover { background:#3b1823; }
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+
+.top-actions {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+@media(max-width:600px) {
+  .topbar { align-items:flex-start; }
+  .top-actions { justify-content:flex-end; }
+  .top-logout { padding:9px 12px; font-size:12px; }
+}
 </style>
 </head>
 
@@ -63,9 +103,13 @@ body { visibility:hidden; }
 <p class="eyebrow">WELCOME BACK</p>
 <h1>Dashboard <span>Overview</span></h1>
 </div>
+
+<div class="top-actions">
 <div class="top-right">
 <div class="live-status"><i></i> System Online</div>
 <div class="date-box" id="todayDate"></div>
+</div>
+<button class="top-logout" id="topLogoutBtn">↪ Logout</button>
 </div>
 </header>
 
@@ -230,8 +274,6 @@ body { visibility:hidden; }
 </div>
 
 <script>
-/* SUPABASE CONNECTION */
-
 const SUPABASE_URL = "https://qggshmacssoccbcqrqyx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0JCH23ChShP-m7QSo2XtDw_mWPtYINc";
 
@@ -262,14 +304,45 @@ function escapeHTML(value) {
   })[char]);
 }
 
+/* LOGOUT FUNCTION */
+
+async function logout() {
+  if (!confirm("Are you sure you want to logout?")) return;
+
+  const buttons = [$("logoutBtn"), $("topLogoutBtn")];
+
+  buttons.forEach(btn => {
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Logging out...";
+    }
+  });
+
+  const { error } = await authClient.auth.signOut();
+
+  if (error) {
+    alert("Logout error: " + error.message);
+    buttons.forEach(btn => {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "↪ Logout";
+      }
+    });
+    return;
+  }
+
+  window.location.replace("./login.html");
+}
+
+$("logoutBtn").addEventListener("click", logout);
+$("topLogoutBtn").addEventListener("click", logout);
+
 /* LOAD AND MIGRATE DATA */
 
 async function loadEntries() {
-
   const migrationKey = "accountOfficeMigrated_" + currentUser.id;
 
   if (!localStorage.getItem(migrationKey)) {
-
     let oldEntries = [];
 
     try {
@@ -280,7 +353,6 @@ async function loadEntries() {
     }
 
     if (oldEntries.length > 0) {
-
       const oldData = oldEntries.map(e => ({
         user_id: currentUser.id,
         name: String(e.name || ""),
@@ -327,7 +399,6 @@ async function loadEntries() {
 /* DASHBOARD SUMMARY */
 
 function render() {
-
   const total = entries.reduce((s,e) => s + Number(e.amount), 0);
   const paid = entries.filter(e => e.status === "Paid");
   const pending = entries.filter(e => e.status === "Pending");
@@ -378,7 +449,6 @@ function render() {
 /* ADD AND UPDATE */
 
 $("entryForm").addEventListener("submit", async function(event) {
-
   event.preventDefault();
 
   const btn = $("submitBtn");
@@ -397,13 +467,11 @@ $("entryForm").addEventListener("submit", async function(event) {
   };
 
   try {
-
     if (!entry.name || !entry.amount || entry.amount <= 0) {
       throw new Error("Please enter a valid name and amount.");
     }
 
     if (editingId !== null) {
-
       const { error } = await authClient
         .from("entries")
         .update(entry)
@@ -411,11 +479,8 @@ $("entryForm").addEventListener("submit", async function(event) {
         .eq("user_id", currentUser.id);
 
       if (error) throw error;
-
       editingId = null;
-
     } else {
-
       const { error } = await authClient
         .from("entries")
         .insert(entry);
@@ -443,7 +508,6 @@ $("entryForm").addEventListener("submit", async function(event) {
 /* EDIT */
 
 window.editEntry = function(id) {
-
   const e = entries.find(item => item.id === String(id));
   if (!e) return;
 
@@ -463,11 +527,9 @@ window.editEntry = function(id) {
 /* DELETE */
 
 window.deleteEntry = async function(id) {
-
   if (!confirm("Are you sure you want to delete this entry?")) return;
 
   try {
-
     const { error } = await authClient
       .from("entries")
       .delete()
@@ -501,31 +563,10 @@ $("todayDate").textContent = new Date().toLocaleDateString("en-IN", {
 
 $("date").value = new Date().toISOString().slice(0,10);
 
-/* LOGOUT */
-
-$("logoutBtn").addEventListener("click", async function() {
-
-  this.disabled = true;
-  this.textContent = "Logging out...";
-
-  const { error } = await authClient.auth.signOut();
-
-  if (error) {
-    alert(error.message);
-    this.disabled = false;
-    this.textContent = "↪ Logout";
-    return;
-  }
-
-  window.location.replace("./login.html");
-});
-
 /* START */
 
 async function startDashboard() {
-
   try {
-
     const { data, error } = await authClient.auth.getSession();
 
     if (error || !data.session) {
@@ -534,7 +575,6 @@ async function startDashboard() {
     }
 
     currentUser = data.session.user;
-
     $("adminEmail").textContent = currentUser.email || "Administrator";
 
     await loadEntries();
@@ -543,8 +583,8 @@ async function startDashboard() {
     document.body.style.visibility = "visible";
 
   } catch(error) {
-
     document.body.style.visibility = "visible";
+
     $("entriesBody").innerHTML =
       '<tr><td colspan="6" class="empty">Unable to load data. ' +
       escapeHTML(error.message) + '</td></tr>';
@@ -554,7 +594,6 @@ async function startDashboard() {
 }
 
 startDashboard();
-
 </script>
 </body>
 </html>
