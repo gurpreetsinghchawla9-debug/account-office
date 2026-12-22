@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ACCOUNT OFFICE | Guri Admin</title>
+
+    <meta name="description" content="Professional Trip Finance and Expense Management Portal">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <h2>ACCOUNT<span> OFFICE</span></h2>
+                <p>FINANCE MANAGEMENT</p>
+            </div>
+
+            <nav>
+                <a href="#dashboard" class="active">Dashboard</a>
+                <a href="#members">Members</a>
+                <a href="#income">Collections</a>
+                <a href="#expenses">Expenses</a>
+                <a href="#transactions">Transactions</a>
+                <a href="#settlement">Settlement</a>
+            </nav>
+
+            <div class="admin-profile">
+                <div class="avatar">G</div>
+                <div>
+                    <h4>Guri</h4>
+                    <p>Super Admin</p>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p>WELCOME BACK</p>
+                    <h1>Account Dashboard</h1>
+                </div>
+
+                <div class="admin-tag">
+                    ADMIN ACCESS
+                </div>
+            </header>
+
+            <!-- DASHBOARD -->
+            <section id="dashboard">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Financial Overview</h2>
+                        <p>Your complete account at one place.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <p>Total Collection</p>
+                        <h2 id="totalIncome">₹0</h2>
+                        <span>All received payments</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Expenses</p>
+                        <h2 id="totalExpenses">₹0</h2>
+                        <span>All recorded expenses</span>
+                    </div>
+
+                    <div class="stat-card highlight">
+                        <p>Available Balance</p>
+                        <h2 id="balance">₹0</h2>
+                        <span>Current account balance</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Members</p>
+                        <h2 id="totalMembers">0</h2>
+                        <span>Registered members</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- MEMBERS -->
+            <section id="members" class="content-section">
+                <h2>Members Management</h2>
+                <p>Manage all trip members.</p>
+                <div id="membersList"></div>
+            </section>
+
+            <!-- COLLECTIONS -->
+            <section id="income" class="content-section">
+                <h2>Money Collection</h2>
+                <p>Record incoming payments.</p>
+                <div id="incomeList"></div>
+            </section>
+
+            <!-- EXPENSES -->
+            <section id="expenses" class="content-section">
+                <h2>Expense Management</h2>
+                <p>Record every trip expense.</p>
+                <div id="expenseList"></div>
+            </section>
+
+            <!-- TRANSACTIONS -->
+            <section id="transactions" class="content-section">
+                <h2>Transaction History</h2>
+                <p>Complete financial records.</p>
+                <div id="transactionList"></div>
+            </section>
+
+            <!-- SETTLEMENT -->
+            <section id="settlement" class="content-section">
+                <h2>Final Settlement</h2>
+                <p>Calculate remaining trip funds.</p>
+                <div id="settlementDetails"></div>
+            </section>
+
+            <footer>
+                <p>ACCOUNT OFFICE © 2026</p>
+                <p>Managed & Maintained by Guri</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
