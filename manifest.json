@@ -2,25 +2,26 @@
 {
   "name": "ACCOUNT OFFICE",
   "short_name": "ACCOUNT OFFICE",
-  "description": "Trip Finance and Expense Management",
+  "description": "ACCOUNT OFFICE Management Dashboard",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b0b0b",
-  "theme_color": "#0b0b0b",
+  "background_color": "#080808",
+  "theme_color": "#080808",
   "icons": [
     {
-      "src": "Icon.PNG"
+      "src": "./icon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.png",
+      "src": "./icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
   ]
 }
+
