@@ -2,512 +2,456 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
-  <title>ACCOUNT OFFICE | Dashboard</title>
-
-  <link rel="icon" type="image/png" href="./icon.png">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./style.css">
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>ACCOUNT OFFICE | Dashboard</title>
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body style="visibility:hidden">
-
 <div class="app" id="app">
 
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">A</div>
-      <div>
-        <h2>ACCOUNT</h2>
-        <span>OFFICE MANAGEMENT</span>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">A</div>
+    <div><h2>ACCOUNT</h2><span>OFFICE MANAGEMENT</span></div>
+  </div>
+
+  <div class="side-label">MAIN MENU</div>
+  <nav class="nav-menu">
+    <button class="nav-btn active" data-page="dashboard"><span>▦</span> Dashboard</button>
+    <button class="nav-btn" data-page="entries"><span>▤</span> All Entries</button>
+    <button class="nav-btn" data-page="add"><span>＋</span> Add Entry</button>
+    <button class="nav-btn" data-page="members"><span>♙</span> Members</button>
+    <button class="nav-btn" data-page="expenses"><span>↗</span> Expenses</button>
+    <button class="nav-btn" data-page="share"><span>₹</span> Share Calculation</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="admin-card">
+      <div class="admin-avatar">A</div>
+      <div class="admin-info">
+        <strong>Administrator</strong>
+        <small id="adminEmail">Loading...</small>
       </div>
     </div>
+    <button class="logout-btn" id="logoutBtn">↪ Logout</button>
+  </div>
+</aside>
 
-    <div class="side-label">MAIN MENU</div>
+<main class="main-content">
+<header class="topbar">
+  <div>
+    <div class="eyebrow">ACCOUNT MANAGEMENT</div>
+    <h1 id="pageTitle">Dashboard</h1>
+  </div>
+  <div class="top-right">
+    <span class="live-status"><span class="live-dot"></span> LIVE</span>
+    <span id="todayDate"></span>
+  </div>
+</header>
 
-    <nav class="nav-menu">
-      <button class="nav-btn active" data-page="dashboard">
-        <span>▦</span> Dashboard
-      </button>
-      <button class="nav-btn" data-page="entries">
-        <span>▤</span> All Entries
-      </button>
-      <button class="nav-btn" data-page="add">
-        <span>＋</span> Add Entry
-      </button>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="admin-card">
-        <div class="admin-avatar">A</div>
-        <div class="admin-info">
-          <strong>Administrator</strong>
-          <small id="adminEmail">Loading...</small>
-        </div>
-      </div>
-
-      <button class="logout-btn" id="logoutBtn">↪ Logout</button>
+<!-- DASHBOARD -->
+<section class="page active" id="dashboardPage">
+  <div class="welcome-card">
+    <div>
+      <span class="welcome-tag">WELCOME BACK</span>
+      <h2>Your finances, under control.</h2>
+      <p>Manage your records and track every transaction.</p>
     </div>
-  </aside>
+    <div class="welcome-icon">₹</div>
+  </div>
 
-  <main class="main-content">
+  <div class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-top"><span>Total Entries</span><span class="stat-icon">▤</span></div>
+      <h2 id="totalEntries">0</h2><small>All recorded transactions</small>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-top"><span>Total Amount</span><span class="stat-icon">₹</span></div>
+      <h2 id="totalAmount">₹0</h2><small>Total transaction value</small>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-top"><span>Pending Amount</span><span class="stat-icon">◷</span></div>
+      <h2 id="pendingAmount">₹0</h2><small>Amount awaiting payment</small>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-top"><span>Paid Amount</span><span class="stat-icon">✓</span></div>
+      <h2 id="paidAmount">₹0</h2><small>Successfully paid amount</small>
+    </div>
+  </div>
 
-    <header class="topbar">
-      <div>
-        <div class="eyebrow">ACCOUNT MANAGEMENT</div>
-        <h1 id="pageTitle">Dashboard</h1>
-      </div>
+  <div class="stats-grid">
+    <div class="stat-card green">
+      <div class="stat-top"><span>Remaining Balance</span><span class="stat-icon">₹</span></div>
+      <h2 id="dashboardBalance">₹0</h2><small>Paid income minus expenses</small>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-top"><span>Total Expenses</span><span class="stat-icon">↗</span></div>
+      <h2 id="dashboardExpenses">₹0</h2><small>Recorded expenses</small>
+    </div>
+  </div>
 
-      <div class="top-right">
-        <span class="live-status">
-          <span class="live-dot"></span> LIVE
-        </span>
-        <span id="todayDate"></span>
-      </div>
-    </header>
+  <div class="section-heading">
+    <div><h2>Recent Transactions</h2><p>Your latest account activity</p></div>
+    <button class="outline-btn" id="viewAllBtn">View All →</button>
+  </div>
 
-    <section class="page active" id="dashboardPage">
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Name</th><th>Date</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead>
+        <tbody id="recentTable"><tr><td colspan="5" class="empty">Loading entries...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
 
-      <div class="welcome-card">
-        <div>
-          <span class="welcome-tag">WELCOME BACK</span>
-          <h2>Your finances, under control.</h2>
-          <p>Manage your records and track every transaction.</p>
-        </div>
-        <div class="welcome-icon">₹</div>
-      </div>
+  <div class="dashboard-actions">
+    <button class="primary-btn" id="dashboardAddBtn">＋ Add New Entry</button>
+    <button class="outline-btn" id="printBtn">⎙ Print Dashboard</button>
+  </div>
+</section>
 
-      <div class="stats-grid">
+<!-- ALL ENTRIES -->
+<section class="page" id="entriesPage">
+  <div class="section-heading">
+    <div><h2>All Transactions</h2><p>View and manage all your entries</p></div>
+    <button class="primary-btn" id="entriesAddBtn">＋ Add Entry</button>
+  </div>
 
-        <div class="stat-card blue">
-          <div class="stat-top">
-            <span>Total Entries</span>
-            <span class="stat-icon">▤</span>
-          </div>
-          <h2 id="totalEntries">0</h2>
-          <small>All recorded transactions</small>
-        </div>
+  <div class="filter-bar">
+    <input type="search" id="searchInput" placeholder="Search by name or description...">
+    <select id="statusFilter">
+      <option value="">All Status</option><option value="Paid">Paid</option><option value="Pending">Pending</option>
+    </select>
+    <select id="methodFilter">
+      <option value="">All Payment Methods</option>
+      <option value="Cash">Cash</option><option value="UPI">UPI</option>
+      <option value="Bank Transfer">Bank Transfer</option><option value="Other">Other</option>
+    </select>
+  </div>
 
-        <div class="stat-card purple">
-          <div class="stat-top">
-            <span>Total Amount</span>
-            <span class="stat-icon">₹</span>
-          </div>
-          <h2 id="totalAmount">₹0</h2>
-          <small>Total transaction value</small>
-        </div>
+  <div class="table-card"><div class="table-scroll">
+    <table>
+      <thead><tr><th>Name</th><th>Date</th><th>Amount</th><th>Payment</th><th>Status</th><th>Description</th><th>Actions</th></tr></thead>
+      <tbody id="allEntriesTable"><tr><td colspan="7" class="empty">Loading entries...</td></tr></tbody>
+    </table>
+  </div></div>
+  <p class="entry-count" id="entryCount">0 entries</p>
+</section>
 
-        <div class="stat-card orange">
-          <div class="stat-top">
-            <span>Pending Amount</span>
-            <span class="stat-icon">◷</span>
-          </div>
-          <h2 id="pendingAmount">₹0</h2>
-          <small>Amount awaiting payment</small>
-        </div>
-
-        <div class="stat-card green">
-          <div class="stat-top">
-            <span>Paid Amount</span>
-            <span class="stat-icon">✓</span>
-          </div>
-          <h2 id="paidAmount">₹0</h2>
-          <small>Successfully paid amount</small>
-        </div>
-
-      </div>
-
-      <div class="section-heading">
-        <div>
-          <h2>Recent Transactions</h2>
-          <p>Your latest account activity</p>
-        </div>
-        <button class="outline-btn" id="viewAllBtn">View All →</button>
-      </div>
-
-      <div class="table-card">
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Date</th>
-                <th>Amount</th>
-                <th>Payment</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="recentTable">
-              <tr><td colspan="5" class="empty">Loading entries...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="dashboard-actions">
-        <button class="primary-btn" id="dashboardAddBtn">＋ Add New Entry</button>
-        <button class="outline-btn" id="printBtn">⎙ Print Dashboard</button>
-      </div>
-
-    </section>
-
-    <section class="page" id="entriesPage">
-
-      <div class="section-heading">
-        <div>
-          <h2>All Transactions</h2>
-          <p>View and manage all your entries</p>
-        </div>
-        <button class="primary-btn" id="entriesAddBtn">＋ Add Entry</button>
-      </div>
-
-      <div class="filter-bar">
-        <input type="search" id="searchInput" placeholder="Search by name or description...">
-
-        <select id="statusFilter">
-          <option value="">All Status</option>
-          <option value="Paid">Paid</option>
-          <option value="Pending">Pending</option>
-        </select>
-
-        <select id="methodFilter">
-          <option value="">All Payment Methods</option>
-          <option value="Cash">Cash</option>
-          <option value="UPI">UPI</option>
-          <option value="Bank Transfer">Bank Transfer</option>
-          <option value="Other">Other</option>
+<!-- ADD ENTRY -->
+<section class="page" id="addPage">
+  <div class="form-heading"><h2 id="formTitle">Add New Entry</h2><p>Enter transaction details below.</p></div>
+  <form id="entryForm" class="form-card">
+    <input type="hidden" id="editId">
+    <div class="form-grid">
+      <div class="form-group"><label for="entryName">Name *</label><input type="text" id="entryName" placeholder="Enter name" required></div>
+      <div class="form-group"><label for="entryAmount">Amount (₹) *</label><input type="number" id="entryAmount" min="0.01" step="0.01" required></div>
+      <div class="form-group"><label for="entryDate">Date *</label><input type="date" id="entryDate" required></div>
+      <div class="form-group"><label for="entryMethod">Payment Method *</label>
+        <select id="entryMethod" required>
+          <option value="">Select method</option><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Other</option>
         </select>
       </div>
-
-      <div class="table-card">
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Date</th>
-                <th>Amount</th>
-                <th>Payment</th>
-                <th>Status</th>
-                <th>Description</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="allEntriesTable">
-              <tr><td colspan="7" class="empty">Loading entries...</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="form-group"><label for="entryStatus">Payment Status *</label>
+        <select id="entryStatus" required><option>Pending</option><option>Paid</option></select>
       </div>
+      <div class="form-group full-width"><label for="entryDescription">Description</label><textarea id="entryDescription" rows="4" placeholder="Enter transaction details..."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="outline-btn" id="cancelBtn">Cancel</button>
+      <button type="submit" class="primary-btn" id="saveBtn">Save Entry</button>
+    </div>
+  </form>
+</section>
 
-      <p class="entry-count" id="entryCount">0 entries</p>
+<!-- MEMBERS -->
+<section class="page" id="membersPage">
+  <div class="section-heading">
+    <div><h2>Members Management</h2><p>Add and manage your members</p></div>
+  </div>
 
-    </section>
-
-    <section class="page" id="addPage">
-
-      <div class="form-heading">
-        <h2 id="formTitle">Add New Entry</h2>
-        <p>Enter transaction details below.</p>
+  <form id="memberForm" class="form-card">
+    <input type="hidden" id="memberEditId">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="memberName">Member Name *</label>
+        <input type="text" id="memberName" placeholder="Enter member name" required>
       </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="outline-btn" id="memberCancelBtn" style="display:none">Cancel</button>
+      <button type="submit" class="primary-btn" id="memberSaveBtn">＋ Add Member</button>
+    </div>
+  </form>
 
-      <form id="entryForm" class="form-card">
+  <div class="section-heading"><div><h2>All Members</h2><p id="memberCount">0 members</p></div></div>
+  <div class="table-card"><div class="table-scroll">
+    <table>
+      <thead><tr><th>#</th><th>Member Name</th><th>Actions</th></tr></thead>
+      <tbody id="membersTable"><tr><td colspan="3" class="empty">No members added yet.</td></tr></tbody>
+    </table>
+  </div></div>
+</section>
 
-        <input type="hidden" id="editId">
+<!-- EXPENSES -->
+<section class="page" id="expensesPage">
+  <div class="section-heading"><div><h2>Expense Management</h2><p>Record money spent from your account</p></div></div>
 
-        <div class="form-grid">
+  <form id="expenseForm" class="form-card">
+    <input type="hidden" id="expenseEditId">
+    <div class="form-grid">
+      <div class="form-group"><label for="expenseDescription">Expense Description *</label><input type="text" id="expenseDescription" placeholder="Enter expense details" required></div>
+      <div class="form-group"><label for="expenseAmount">Amount (₹) *</label><input type="number" id="expenseAmount" min="0.01" step="0.01" placeholder="Enter amount" required></div>
+      <div class="form-group"><label for="expenseDate">Date *</label><input type="date" id="expenseDate" required></div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="outline-btn" id="expenseCancelBtn" style="display:none">Cancel</button>
+      <button type="submit" class="primary-btn" id="expenseSaveBtn">＋ Add Expense</button>
+    </div>
+  </form>
 
-          <div class="form-group">
-            <label for="entryName">Name *</label>
-            <input type="text" id="entryName" placeholder="Enter name" required>
-          </div>
+  <div class="stats-grid">
+    <div class="stat-card orange"><div class="stat-top"><span>Total Expenses</span><span class="stat-icon">↗</span></div><h2 id="expenseTotal">₹0</h2><small>All recorded expenses</small></div>
+  </div>
 
-          <div class="form-group">
-            <label for="entryAmount">Amount (₹) *</label>
-            <input type="number" id="entryAmount" placeholder="Enter amount" min="0.01" step="0.01" required>
-          </div>
+  <div class="section-heading"><div><h2>Expense History</h2><p>All recorded expenses</p></div></div>
+  <div class="table-card"><div class="table-scroll">
+    <table>
+      <thead><tr><th>Description</th><th>Date</th><th>Amount</th><th>Actions</th></tr></thead>
+      <tbody id="expensesTable"><tr><td colspan="4" class="empty">No expenses added yet.</td></tr></tbody>
+    </table>
+  </div></div>
+</section>
 
-          <div class="form-group">
-            <label for="entryDate">Date *</label>
-            <input type="date" id="entryDate" required>
-          </div>
+<!-- SHARE CALCULATION -->
+<section class="page" id="sharePage">
+  <div class="section-heading"><div><h2>Share Calculation</h2><p>Automatic equal division between members</p></div></div>
 
-          <div class="form-group">
-            <label for="entryMethod">Payment Method *</label>
-            <select id="entryMethod" required>
-              <option value="">Select method</option>
-              <option value="Cash">Cash</option>
-              <option value="UPI">UPI</option>
-              <option value="Bank Transfer">Bank Transfer</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
+  <div class="stats-grid">
+    <div class="stat-card green"><div class="stat-top"><span>Paid Income</span><span class="stat-icon">₹</span></div><h2 id="shareIncome">₹0</h2><small>Only Paid entries counted</small></div>
+    <div class="stat-card orange"><div class="stat-top"><span>Total Expenses</span><span class="stat-icon">↗</span></div><h2 id="shareExpenses">₹0</h2><small>All recorded expenses</small></div>
+    <div class="stat-card blue"><div class="stat-top"><span>Remaining Balance</span><span class="stat-icon">₹</span></div><h2 id="shareBalance">₹0</h2><small>Income after expenses</small></div>
+    <div class="stat-card purple"><div class="stat-top"><span>Members</span><span class="stat-icon">♙</span></div><h2 id="shareMembers">0</h2><small>Members included in split</small></div>
+  </div>
 
-          <div class="form-group">
-            <label for="entryStatus">Payment Status *</label>
-            <select id="entryStatus" required>
-              <option value="Pending">Pending</option>
-              <option value="Paid">Paid</option>
-            </select>
-          </div>
+  <div class="table-card">
+    <div class="section-heading"><div><h2>Each Member's Share</h2><p id="shareMessage">Add members to calculate shares.</p></div></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>#</th><th>Member Name</th><th>Share Amount</th></tr></thead>
+        <tbody id="shareTable"><tr><td colspan="3" class="empty">No members added yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="entry-count">Note: Pending entries are not included. Share is calculated from Paid Income minus Expenses.</p>
+</section>
 
-          <div class="form-group full-width">
-            <label for="entryDescription">Description</label>
-            <textarea id="entryDescription" rows="4" placeholder="Enter transaction details..."></textarea>
-          </div>
-
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="outline-btn" id="cancelBtn">Cancel</button>
-          <button type="submit" class="primary-btn" id="saveBtn">Save Entry</button>
-        </div>
-
-      </form>
-
-    </section>
-
-    <footer class="footer">
-      ACCOUNT OFFICE <span>•</span> Secure Account Management
-    </footer>
-
-  </main>
+<footer class="footer">ACCOUNT OFFICE <span>•</span> Secure Account Management</footer>
+</main>
 </div>
 
 <script>
-/* SUPABASE CONFIGURATION */
-
+/* SUPABASE */
 const SUPABASE_URL = "https://qggshmacssoccbcqrqyx.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_0JCH23ChShP-m7QSo2XtDw_mWPtYINc";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
 let entries = [];
+let members = [];
+let expenses = [];
 let editingEntry = false;
 
-/* AUTHENTICATION */
+function money(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN", {minimumFractionDigits:0, maximumFractionDigits:2});
+}
 
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+  const parts = value.split("-");
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+}
+
+function today() {
+  const d = new Date();
+  const offset = d.getTimezoneOffset();
+  return new Date(d.getTime() - offset * 60000).toISOString().slice(0,10);
+}
+
+/* AUTH */
 async function checkLogin() {
-  const { data, error } = await supabaseClient.auth.getSession();
-
+  const {data,error} = await supabaseClient.auth.getSession();
   if (error || !data.session) {
     window.location.replace("./login.html");
     return;
   }
-
   currentUser = data.session.user;
   $("adminEmail").textContent = currentUser.email || "Administrator";
-
   document.body.style.visibility = "visible";
-
-  await loadEntries();
+  await loadAllData();
 }
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT" || !session) {
-    window.location.replace("./login.html");
-  }
+supabaseClient.auth.onAuthStateChange((event,session) => {
+  if (event === "SIGNED_OUT" || !session) window.location.replace("./login.html");
 });
-
-/* LOGOUT */
 
 async function logout() {
   if (!confirm("Are you sure you want to logout?")) return;
-
   const btn = $("logoutBtn");
   btn.disabled = true;
   btn.textContent = "Logging out...";
-
-  const { error } = await supabaseClient.auth.signOut();
-
+  const {error} = await supabaseClient.auth.signOut();
   if (error) {
     alert("Logout error: " + error.message);
     btn.disabled = false;
     btn.textContent = "↪ Logout";
   }
 }
-
-$("logoutBtn").addEventListener("click", logout);
+$("logoutBtn").addEventListener("click",logout);
 
 /* DATE */
+$("todayDate").textContent = new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+$("entryDate").value = today();
+$("expenseDate").value = today();
 
-const now = new Date();
-
-$("todayDate").textContent = now.toLocaleDateString("en-IN", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric"
-});
-
-$("entryDate").value = now.toISOString().slice(0, 10);
-
-/* PAGE NAVIGATION */
-
+/* NAVIGATION */
 function showPage(page) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-
   $(page + "Page").classList.add("active");
-
   const nav = document.querySelector(`[data-page="${page}"]`);
   if (nav) nav.classList.add("active");
 
   const titles = {
-    dashboard: "Dashboard",
-    entries: "All Entries",
-    add: editingEntry ? "Edit Entry" : "Add Entry"
+    dashboard:"Dashboard", entries:"All Entries", add:editingEntry ? "Edit Entry" : "Add Entry",
+    members:"Members", expenses:"Expenses", share:"Share Calculation"
   };
-
   $("pageTitle").textContent = titles[page];
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 document.querySelectorAll(".nav-btn").forEach(btn => {
-  btn.addEventListener("click", () => showPage(btn.dataset.page));
+  btn.addEventListener("click",() => showPage(btn.dataset.page));
 });
-
 $("viewAllBtn").onclick = () => showPage("entries");
 $("dashboardAddBtn").onclick = () => openAddForm();
 $("entriesAddBtn").onclick = () => openAddForm();
+$("printBtn").onclick = () => window.print();
 
-/* LOAD ENTRIES */
-
-async function loadEntries() {
+/* LOAD ALL DATA */
+async function loadAllData() {
   if (!currentUser) return;
 
-  const { data, error } = await supabaseClient
-    .from("entries")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order("date", { ascending: false })
-    .order("id", { ascending: false });
+  const results = await Promise.all([
+    supabaseClient.from("entries").select("*").eq("user_id",currentUser.id).order("date",{ascending:false}).order("id",{ascending:false}),
+    supabaseClient.from("members").select("*").eq("user_id",currentUser.id).order("id",{ascending:true}),
+    supabaseClient.from("expenses").select("*").eq("user_id",currentUser.id).order("date",{ascending:false}).order("id",{ascending:false})
+  ]);
 
-  if (error) {
-    alert("Unable to load entries: " + error.message);
+  if (results[0].error) {
+    alert("Entries error: " + results[0].error.message);
+    return;
+  }
+  if (results[1].error) {
+    alert("Members error: " + results[1].error.message);
+    return;
+  }
+  if (results[2].error) {
+    alert("Expenses error: " + results[2].error.message);
     return;
   }
 
-  entries = data || [];
+  entries = results[0].data || [];
+  members = results[1].data || [];
+  expenses = results[2].data || [];
 
   updateDashboard();
   renderEntries();
+  renderMembers();
+  renderExpenses();
+  updateShare();
 }
 
-/* FORMAT HELPERS */
-
-function money(value) {
-  return "₹" + Number(value || 0).toLocaleString("en-IN", {
-    maximumFractionDigits: 2
-  });
+/* CALCULATIONS */
+function paidIncome() {
+  return entries.filter(x => x.status === "Paid").reduce((s,x) => s + Number(x.amount || 0),0);
 }
-
-function safe(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+function totalExpenses() {
+  return expenses.reduce((s,x) => s + Number(x.amount || 0),0);
 }
-
-function formatDate(value) {
-  if (!value) return "-";
-
-  const parts = value.split("-");
-  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+function remainingBalance() {
+  return paidIncome() - totalExpenses();
 }
 
 /* DASHBOARD */
-
 function updateDashboard() {
-  const total = entries.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
-  const paid = entries
-    .filter(item => item.status === "Paid")
-    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
-  const pending = entries
-    .filter(item => item.status === "Pending")
-    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const total = entries.reduce((s,x) => s + Number(x.amount || 0),0);
+  const paid = paidIncome();
+  const pending = entries.filter(x => x.status === "Pending").reduce((s,x) => s + Number(x.amount || 0),0);
 
   $("totalEntries").textContent = entries.length;
   $("totalAmount").textContent = money(total);
   $("paidAmount").textContent = money(paid);
   $("pendingAmount").textContent = money(pending);
+  $("dashboardBalance").textContent = money(remainingBalance());
+  $("dashboardExpenses").textContent = money(totalExpenses());
 
-  const recent = entries.slice(0, 5);
-
-  $("recentTable").innerHTML = recent.length
-    ? recent.map(item => `
-      <tr>
-        <td><strong>${safe(item.name)}</strong></td>
-        <td>${formatDate(item.date)}</td>
-        <td>${money(item.amount)}</td>
-        <td>${safe(item.payment_method)}</td>
-        <td><span class="status ${item.status === "Paid" ? "paid" : "pending"}">${safe(item.status)}</span></td>
-      </tr>
-    `).join("")
-    : `<tr><td colspan="5" class="empty">No transactions yet.</td></tr>`;
+  const recent = entries.slice(0,5);
+  $("recentTable").innerHTML = recent.length ? recent.map(item => `
+    <tr>
+      <td><strong>${safe(item.name)}</strong></td>
+      <td>${formatDate(item.date)}</td>
+      <td>${money(item.amount)}</td>
+      <td>${safe(item.payment_method)}</td>
+      <td><span class="status ${item.status === "Paid" ? "paid" : "pending"}">${safe(item.status)}</span></td>
+    </tr>`).join("") : `<tr><td colspan="5" class="empty">No transactions yet.</td></tr>`;
 }
 
-/* ALL ENTRIES */
-
+/* ENTRIES */
 function renderEntries() {
   const search = $("searchInput").value.toLowerCase().trim();
   const status = $("statusFilter").value;
   const method = $("methodFilter").value;
 
   const filtered = entries.filter(item => {
-    const matchesSearch =
-      String(item.name || "").toLowerCase().includes(search) ||
+    const matches = String(item.name || "").toLowerCase().includes(search) ||
       String(item.description || "").toLowerCase().includes(search);
-
-    return matchesSearch &&
-      (!status || item.status === status) &&
-      (!method || item.payment_method === method);
+    return matches && (!status || item.status === status) && (!method || item.payment_method === method);
   });
 
   $("entryCount").textContent = `${filtered.length} entries`;
-
-  $("allEntriesTable").innerHTML = filtered.length
-    ? filtered.map(item => `
-      <tr>
-        <td><strong>${safe(item.name)}</strong></td>
-        <td>${formatDate(item.date)}</td>
-        <td>${money(item.amount)}</td>
-        <td>${safe(item.payment_method)}</td>
-        <td><span class="status ${item.status === "Paid" ? "paid" : "pending"}">${safe(item.status)}</span></td>
-        <td>${safe(item.description || "-")}</td>
-        <td>
-          <div class="action-buttons">
-            <button class="edit-btn" onclick="editEntry(${Number(item.id)})">Edit</button>
-            <button class="delete-btn" onclick="deleteEntry(${Number(item.id)})">Delete</button>
-          </div>
-        </td>
-      </tr>
-    `).join("")
-    : `<tr><td colspan="7" class="empty">No matching entries found.</td></tr>`;
+  $("allEntriesTable").innerHTML = filtered.length ? filtered.map(item => `
+    <tr>
+      <td><strong>${safe(item.name)}</strong></td>
+      <td>${formatDate(item.date)}</td>
+      <td>${money(item.amount)}</td>
+      <td>${safe(item.payment_method)}</td>
+      <td><span class="status ${item.status === "Paid" ? "paid" : "pending"}">${safe(item.status)}</span></td>
+      <td>${safe(item.description || "-")}</td>
+      <td><div class="action-buttons">
+        <button class="edit-btn" onclick="editEntry(${Number(item.id)})">Edit</button>
+        <button class="delete-btn" onclick="deleteEntry(${Number(item.id)})">Delete</button>
+      </div></td>
+    </tr>`).join("") : `<tr><td colspan="7" class="empty">No matching entries found.</td></tr>`;
 }
-
-$("searchInput").addEventListener("input", renderEntries);
-$("statusFilter").addEventListener("change", renderEntries);
-$("methodFilter").addEventListener("change", renderEntries);
-
-/* ADD FORM */
+$("searchInput").addEventListener("input",renderEntries);
+$("statusFilter").addEventListener("change",renderEntries);
+$("methodFilter").addEventListener("change",renderEntries);
 
 function openAddForm() {
   editingEntry = false;
@@ -516,17 +460,14 @@ function openAddForm() {
   $("formTitle").textContent = "Add New Entry";
   $("saveBtn").textContent = "Save Entry";
   $("entryStatus").value = "Pending";
-  $("entryDate").value = new Date().toISOString().slice(0, 10);
-  $("pageTitle").textContent = "Add Entry";
+  $("entryDate").value = today();
   showPage("add");
 }
 
 function editEntry(id) {
-  const item = entries.find(entry => Number(entry.id) === Number(id));
+  const item = entries.find(x => Number(x.id) === Number(id));
   if (!item) return;
-
   editingEntry = true;
-
   $("editId").value = item.id;
   $("entryName").value = item.name || "";
   $("entryAmount").value = item.amount;
@@ -534,33 +475,27 @@ function editEntry(id) {
   $("entryMethod").value = item.payment_method || "";
   $("entryStatus").value = item.status || "Pending";
   $("entryDescription").value = item.description || "";
-
   $("formTitle").textContent = "Edit Entry";
   $("saveBtn").textContent = "Update Entry";
-
   showPage("add");
 }
 
-/* SAVE / UPDATE */
-
-$("entryForm").addEventListener("submit", async function(event) {
+$("entryForm").addEventListener("submit",async event => {
   event.preventDefault();
-
   if (!currentUser) return;
 
   const id = $("editId").value;
-
   const record = {
-    name: $("entryName").value.trim(),
-    amount: Number($("entryAmount").value),
-    date: $("entryDate").value,
-    payment_method: $("entryMethod").value,
-    status: $("entryStatus").value,
-    description: $("entryDescription").value.trim(),
-    user_id: currentUser.id
+    name:$("entryName").value.trim(),
+    amount:Number($("entryAmount").value),
+    date:$("entryDate").value,
+    payment_method:$("entryMethod").value,
+    status:$("entryStatus").value,
+    description:$("entryDescription").value.trim(),
+    user_id:currentUser.id
   };
 
-  if (!record.name || !record.date || !record.payment_method || !record.amount || record.amount <= 0) {
+  if (!record.name || !record.date || !record.payment_method || !Number.isFinite(record.amount) || record.amount <= 0) {
     alert("Please enter all required details correctly.");
     return;
   }
@@ -569,19 +504,9 @@ $("entryForm").addEventListener("submit", async function(event) {
   btn.disabled = true;
   btn.textContent = id ? "Updating..." : "Saving...";
 
-  let result;
-
-  if (id) {
-    result = await supabaseClient
-      .from("entries")
-      .update(record)
-      .eq("id", id)
-      .eq("user_id", currentUser.id);
-  } else {
-    result = await supabaseClient
-      .from("entries")
-      .insert([record]);
-  }
+  const result = id
+    ? await supabaseClient.from("entries").update(record).eq("id",id).eq("user_id",currentUser.id)
+    : await supabaseClient.from("entries").insert([record]);
 
   btn.disabled = false;
   btn.textContent = id ? "Update Entry" : "Save Entry";
@@ -592,52 +517,220 @@ $("entryForm").addEventListener("submit", async function(event) {
   }
 
   alert(id ? "Entry updated successfully!" : "Entry saved successfully!");
-
   editingEntry = false;
   $("entryForm").reset();
   $("editId").value = "";
-  $("entryDate").value = new Date().toISOString().slice(0, 10);
-
-  await loadEntries();
+  $("entryDate").value = today();
+  await loadAllData();
   showPage("dashboard");
 });
 
-/* DELETE */
-
 async function deleteEntry(id) {
   if (!confirm("Are you sure you want to delete this entry?")) return;
-
-  const { error } = await supabaseClient
-    .from("entries")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", currentUser.id);
-
-  if (error) {
-    alert("Delete error: " + error.message);
-    return;
-  }
-
+  const {error} = await supabaseClient.from("entries").delete().eq("id",id).eq("user_id",currentUser.id);
+  if (error) return alert("Delete error: " + error.message);
   alert("Entry deleted successfully!");
-  await loadEntries();
+  await loadAllData();
 }
-
-/* CANCEL */
 
 $("cancelBtn").onclick = () => {
   $("entryForm").reset();
   editingEntry = false;
+  $("editId").value = "";
   showPage("dashboard");
 };
 
-/* PRINT */
+/* MEMBERS */
+function renderMembers() {
+  $("memberCount").textContent = `${members.length} members`;
+  $("membersTable").innerHTML = members.length ? members.map((m,i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${safe(m.name)}</strong></td>
+      <td><div class="action-buttons">
+        <button class="edit-btn" onclick="editMember(${Number(m.id)})">Edit</button>
+        <button class="delete-btn" onclick="deleteMember(${Number(m.id)})">Delete</button>
+      </div></td>
+    </tr>`).join("") : `<tr><td colspan="3" class="empty">No members added yet.</td></tr>`;
+}
 
-$("printBtn").onclick = () => window.print();
+function resetMemberForm() {
+  $("memberForm").reset();
+  $("memberEditId").value = "";
+  $("memberSaveBtn").textContent = "＋ Add Member";
+  $("memberCancelBtn").style.display = "none";
+}
+
+function editMember(id) {
+  const member = members.find(m => Number(m.id) === Number(id));
+  if (!member) return;
+  $("memberEditId").value = member.id;
+  $("memberName").value = member.name;
+  $("memberSaveBtn").textContent = "Update Member";
+  $("memberCancelBtn").style.display = "inline-flex";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("memberCancelBtn").onclick = resetMemberForm;
+
+$("memberForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  const name = $("memberName").value.trim();
+  const id = $("memberEditId").value;
+  if (!name || !currentUser) return;
+
+  const btn = $("memberSaveBtn");
+  btn.disabled = true;
+  btn.textContent = id ? "Updating..." : "Adding...";
+
+  const record = {name,user_id:currentUser.id};
+  const result = id
+    ? await supabaseClient.from("members").update(record).eq("id",id).eq("user_id",currentUser.id)
+    : await supabaseClient.from("members").insert([record]);
+
+  btn.disabled = false;
+  if (result.error) {
+    btn.textContent = id ? "Update Member" : "＋ Add Member";
+    alert("Member error: " + result.error.message);
+    return;
+  }
+
+  alert(id ? "Member updated successfully!" : "Member added successfully!");
+  resetMemberForm();
+  await loadAllData();
+});
+
+async function deleteMember(id) {
+  if (!confirm("Delete this member?")) return;
+  const {error} = await supabaseClient.from("members").delete().eq("id",id).eq("user_id",currentUser.id);
+  if (error) return alert("Delete error: " + error.message);
+  alert("Member deleted successfully!");
+  await loadAllData();
+}
+
+/* EXPENSES */
+function renderExpenses() {
+  $("expenseTotal").textContent = money(totalExpenses());
+
+  $("expensesTable").innerHTML = expenses.length ? expenses.map(item => `
+    <tr>
+      <td><strong>${safe(item.description)}</strong></td>
+      <td>${formatDate(item.date)}</td>
+      <td>${money(item.amount)}</td>
+      <td><div class="action-buttons">
+        <button class="edit-btn" onclick="editExpense(${Number(item.id)})">Edit</button>
+        <button class="delete-btn" onclick="deleteExpense(${Number(item.id)})">Delete</button>
+      </div></td>
+    </tr>`).join("") : `<tr><td colspan="4" class="empty">No expenses added yet.</td></tr>`;
+}
+
+function resetExpenseForm() {
+  $("expenseForm").reset();
+  $("expenseEditId").value = "";
+  $("expenseDate").value = today();
+  $("expenseSaveBtn").textContent = "＋ Add Expense";
+  $("expenseCancelBtn").style.display = "none";
+}
+
+function editExpense(id) {
+  const item = expenses.find(x => Number(x.id) === Number(id));
+  if (!item) return;
+  $("expenseEditId").value = item.id;
+  $("expenseDescription").value = item.description || "";
+  $("expenseAmount").value = item.amount;
+  $("expenseDate").value = item.date || "";
+  $("expenseSaveBtn").textContent = "Update Expense";
+  $("expenseCancelBtn").style.display = "inline-flex";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("expenseCancelBtn").onclick = resetExpenseForm;
+
+$("expenseForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const id = $("expenseEditId").value;
+  const record = {
+    description:$("expenseDescription").value.trim(),
+    amount:Number($("expenseAmount").value),
+    date:$("expenseDate").value,
+    user_id:currentUser.id
+  };
+
+  if (!record.description || !record.date || !Number.isFinite(record.amount) || record.amount <= 0) {
+    alert("Please enter valid expense details.");
+    return;
+  }
+
+  const btn = $("expenseSaveBtn");
+  btn.disabled = true;
+  btn.textContent = id ? "Updating..." : "Saving...";
+
+  const result = id
+    ? await supabaseClient.from("expenses").update(record).eq("id",id).eq("user_id",currentUser.id)
+    : await supabaseClient.from("expenses").insert([record]);
+
+  btn.disabled = false;
+  if (result.error) {
+    btn.textContent = id ? "Update Expense" : "＋ Add Expense";
+    alert("Expense error: " + result.error.message);
+    return;
+  }
+
+  alert(id ? "Expense updated successfully!" : "Expense added successfully!");
+  resetExpenseForm();
+  await loadAllData();
+});
+
+async function deleteExpense(id) {
+  if (!confirm("Delete this expense?")) return;
+  const {error} = await supabaseClient.from("expenses").delete().eq("id",id).eq("user_id",currentUser.id);
+  if (error) return alert("Delete error: " + error.message);
+  alert("Expense deleted successfully!");
+  await loadAllData();
+}
+
+/* AUTOMATIC SHARE */
+function updateShare() {
+  const income = paidIncome();
+  const spent = totalExpenses();
+  const balance = income - spent;
+  const count = members.length;
+
+  $("shareIncome").textContent = money(income);
+  $("shareExpenses").textContent = money(spent);
+  $("shareBalance").textContent = money(balance);
+  $("shareMembers").textContent = count;
+
+  if (count === 0) {
+    $("shareMessage").textContent = "Add members to calculate shares.";
+    $("shareTable").innerHTML = `<tr><td colspan="3" class="empty">No members added yet.</td></tr>`;
+    return;
+  }
+
+  if (balance < 0) {
+    $("shareMessage").textContent = "Expenses are higher than paid income. No share is available.";
+    $("shareTable").innerHTML = `<tr><td colspan="3" class="empty">Negative balance: ${money(balance)}</td></tr>`;
+    return;
+  }
+
+  // Divide paise exactly so the total of all shares matches the balance.
+  const totalPaise = Math.round(balance * 100);
+  const baseShare = Math.floor(totalPaise / count);
+  const extraPaise = totalPaise % count;
+
+  $("shareMessage").textContent = `${money(balance)} divided equally between ${count} members.`;
+
+  $("shareTable").innerHTML = members.map((member,index) => {
+    const memberPaise = baseShare + (index < extraPaise ? 1 : 0);
+    const share = (memberPaise / 100).toFixed(2);
+    return `<tr><td>${index+1}</td><td><strong>${safe(member.name)}</strong></td><td>${money(share)}</td></tr>`;
+  }).join("");
+}
 
 /* START */
-
 checkLogin();
-
 </script>
 </body>
 </html>
