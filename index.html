@@ -2,355 +2,431 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>ACCOUNT OFFICE | Dashboard</title>
 
-  <title>ACCOUNT OFFICE | Dashboard</title>
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
 
-  <!-- APP ICONS -->
-  <link rel="icon" type="image/png" href="./icon.png">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ACCOUNT OFFICE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 
-  <!-- IPHONE HOME SCREEN -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="ACCOUNT OFFICE">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body { visibility: hidden; }
+.logout-btn {
+  width:100%;
+  margin-top:18px;
+  padding:12px;
+  border:1px solid #713b48;
+  border-radius:9px;
+  background:#24131a;
+  color:#ff8295;
+  font-weight:700;
+  cursor:pointer;
+}
+.logout-btn:hover { background:#3b1823; }
+</style>
 </head>
+
 <body>
 
 <div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">A</div>
-      <div>
-        <h2>ACCOUNT</h2>
-        <span>OFFICE</span>
-      </div>
-    </div>
+<aside class="sidebar">
 
-    <p class="menu-label">MAIN MENU</p>
-    <a class="nav active" href="#dashboard">▦ &nbsp; Dashboard</a>
-    <a class="nav" href="#entries">▤ &nbsp; All Entries</a>
-    <a class="nav" href="#add-entry">＋ &nbsp; Add Entry</a>
+<div class="brand">
+<div class="brand-icon">A</div>
+<div><h2>ACCOUNT</h2><span>OFFICE</span></div>
+</div>
 
-    <div class="sidebar-bottom">
-      <div class="admin-card">
-        <div class="admin-avatar">A</div>
-        <div>
-          <strong>Administrator</strong>
-          <small>Account Manager</small>
-        </div>
-      </div>
-    </div>
-  </aside>
+<p class="menu-label">MAIN MENU</p>
+<a class="nav active" href="#dashboard">▦ &nbsp; Dashboard</a>
+<a class="nav" href="#entries">▤ &nbsp; All Entries</a>
+<a class="nav" href="#add-entry">＋ &nbsp; Add Entry</a>
 
-  <main class="main" id="dashboard">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">WELCOME BACK</p>
-        <h1>Dashboard <span>Overview</span></h1>
-      </div>
-      <div class="top-right">
-        <div class="live-status"><i></i> System Online</div>
-        <div class="date-box" id="todayDate"></div>
-      </div>
-    </header>
+<div class="sidebar-bottom">
+<div class="admin-card">
+<div class="admin-avatar">A</div>
+<div>
+<strong>Administrator</strong>
+<small id="adminEmail">Account Manager</small>
+</div>
+</div>
+<button class="logout-btn" id="logoutBtn">↪ &nbsp; Logout</button>
+</div>
 
-    <section class="welcome">
-      <div>
-        <p>ACCOUNT MANAGEMENT SYSTEM</p>
-        <h2>Manage your finances<br><span>with complete control.</span></h2>
-        <small>Track entries, payments and account activity in one place.</small>
-      </div>
-      <div class="welcome-symbol">₹</div>
-    </section>
+</aside>
 
-    <section class="stats">
-      <div class="stat-card blue">
-        <div class="stat-top"><span>Total Entries</span><b>▤</b></div>
-        <h2 id="totalEntries">0</h2>
-        <small>All recorded transactions</small>
-      </div>
+<main class="main" id="dashboard">
 
-      <div class="stat-card purple">
-        <div class="stat-top"><span>Total Amount</span><b>₹</b></div>
-        <h2 id="totalAmount">₹0</h2>
-        <small>Total transaction value</small>
-      </div>
+<header class="topbar">
+<div>
+<p class="eyebrow">WELCOME BACK</p>
+<h1>Dashboard <span>Overview</span></h1>
+</div>
+<div class="top-right">
+<div class="live-status"><i></i> System Online</div>
+<div class="date-box" id="todayDate"></div>
+</div>
+</header>
 
-      <div class="stat-card orange">
-        <div class="stat-top"><span>Pending Amount</span><b>◷</b></div>
-        <h2 id="pendingAmount">₹0</h2>
-        <small>Awaiting payment</small>
-      </div>
+<section class="welcome">
+<div>
+<p>ACCOUNT MANAGEMENT SYSTEM</p>
+<h2>Manage your finances<br><span>with complete control.</span></h2>
+<small>Track entries, payments and account activity in one place.</small>
+</div>
+<div class="welcome-symbol">₹</div>
+</section>
 
-      <div class="stat-card green">
-        <div class="stat-top"><span>Paid Amount</span><b>✓</b></div>
-        <h2 id="paidAmount">₹0</h2>
-        <small>Successfully paid</small>
-      </div>
-    </section>
+<section class="stats">
+<div class="stat-card blue">
+<div class="stat-top"><span>Total Entries</span><b>▤</b></div>
+<h2 id="totalEntries">0</h2>
+<small>All recorded transactions</small>
+</div>
 
-    <section class="content-grid">
-      <div class="panel add-panel" id="add-entry">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">NEW TRANSACTION</p>
-            <h2>Add New Entry</h2>
-          </div>
-          <span class="heading-icon">＋</span>
-        </div>
+<div class="stat-card purple">
+<div class="stat-top"><span>Total Amount</span><b>₹</b></div>
+<h2 id="totalAmount">₹0</h2>
+<small>Total transaction value</small>
+</div>
 
-        <form id="entryForm">
-          <label>Person / Entry Name</label>
-          <input id="name" type="text" placeholder="Enter name" required>
+<div class="stat-card orange">
+<div class="stat-top"><span>Pending Amount</span><b>◷</b></div>
+<h2 id="pendingAmount">₹0</h2>
+<small>Awaiting payment</small>
+</div>
 
-          <div class="form-row">
-            <div>
-              <label>Amount (₹)</label>
-              <input id="amount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required>
-            </div>
-            <div>
-              <label>Date</label>
-              <input id="date" type="date" required>
-            </div>
-          </div>
+<div class="stat-card green">
+<div class="stat-top"><span>Paid Amount</span><b>✓</b></div>
+<h2 id="paidAmount">₹0</h2>
+<small>Successfully paid</small>
+</div>
+</section>
 
-          <label>Payment Method</label>
-          <select id="paymentMethod" required>
-            <option value="">Select method</option>
-            <option>Cash</option>
-            <option>UPI</option>
-            <option>Bank Transfer</option>
-            <option>Other</option>
-          </select>
+<section class="content-grid">
 
-          <label>Payment Status</label>
-          <select id="status" required>
-            <option value="Pending">Pending</option>
-            <option value="Paid">Paid</option>
-          </select>
+<div class="panel add-panel" id="add-entry">
+<div class="panel-heading">
+<div>
+<p class="eyebrow">NEW TRANSACTION</p>
+<h2>Add New Entry</h2>
+</div>
+<span class="heading-icon">＋</span>
+</div>
 
-          <label>Description (Optional)</label>
-          <textarea id="description" placeholder="Add a note..."></textarea>
+<form id="entryForm">
+<label>Person / Entry Name</label>
+<input id="name" type="text" placeholder="Enter name" required>
 
-          <button type="submit" class="submit-btn" id="submitBtn">＋ &nbsp; Save Entry</button>
-        </form>
-      </div>
+<div class="form-row">
+<div>
+<label>Amount (₹)</label>
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required>
+</div>
+<div>
+<label>Date</label>
+<input id="date" type="date" required>
+</div>
+</div>
 
-      <div class="panel activity-panel">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">ACCOUNT SUMMARY</p>
-            <h2>Quick Overview</h2>
-          </div>
-          <span class="heading-icon">◈</span>
-        </div>
+<label>Payment Method</label>
+<select id="paymentMethod" required>
+<option value="">Select method</option>
+<option>Cash</option>
+<option>UPI</option>
+<option>Bank Transfer</option>
+<option>Other</option>
+</select>
 
-        <div class="overview-box">
-          <div class="overview-line">
-            <span>Paid Transactions</span>
-            <strong id="paidCount">0</strong>
-          </div>
-          <div class="progress-track"><div id="paidProgress" class="progress-fill"></div></div>
+<label>Payment Status</label>
+<select id="status" required>
+<option value="Pending">Pending</option>
+<option value="Paid">Paid</option>
+</select>
 
-          <div class="overview-line">
-            <span>Pending Transactions</span>
-            <strong id="pendingCount">0</strong>
-          </div>
-          <div class="progress-track"><div id="pendingProgress" class="progress-fill pending-fill"></div></div>
-        </div>
+<label>Description (Optional)</label>
+<textarea id="description" placeholder="Add a note..."></textarea>
 
-        <div class="tip-box">
-          <span>✦</span>
-          <div>
-            <strong>Account Office</strong>
-            <p>Your financial records, organised in one dashboard.</p>
-          </div>
-        </div>
+<button type="submit" class="submit-btn" id="submitBtn">＋ &nbsp; Save Entry</button>
+</form>
+</div>
 
-        <button class="outline-btn" onclick="window.print()">Print Dashboard</button>
-      </div>
-    </section>
+<div class="panel activity-panel">
+<div class="panel-heading">
+<div>
+<p class="eyebrow">ACCOUNT SUMMARY</p>
+<h2>Quick Overview</h2>
+</div>
+<span class="heading-icon">◈</span>
+</div>
 
-    <section class="panel entries-panel" id="entries">
-      <div class="panel-heading entries-heading">
-        <div>
-          <p class="eyebrow">TRANSACTION HISTORY</p>
-          <h2>All Entries</h2>
-        </div>
-        <span class="record-count" id="recordCount">0 Records</span>
-      </div>
+<div class="overview-box">
+<div class="overview-line">
+<span>Paid Transactions</span>
+<strong id="paidCount">0</strong>
+</div>
+<div class="progress-track"><div id="paidProgress" class="progress-fill"></div></div>
 
-      <div class="filters">
-        <input type="search" id="search" placeholder="⌕ Search entries...">
-        <select id="filterStatus">
-          <option value="All">All Status</option>
-          <option value="Paid">Paid</option>
-          <option value="Pending">Pending</option>
-        </select>
-      </div>
+<div class="overview-line">
+<span>Pending Transactions</span>
+<strong id="pendingCount">0</strong>
+</div>
+<div class="progress-track"><div id="pendingProgress" class="progress-fill pending-fill"></div></div>
+</div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>NAME</th>
-              <th>DATE</th>
-              <th>METHOD</th>
-              <th>AMOUNT</th>
-              <th>STATUS</th>
-              <th>ACTION</th>
-            </tr>
-          </thead>
-          <tbody id="entriesBody">
-            <tr><td colspan="6" class="empty">No entries added yet.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+<div class="tip-box">
+<span>✦</span>
+<div>
+<strong>Account Office</strong>
+<p>Your financial records, organised in one dashboard.</p>
+</div>
+</div>
 
-    <footer>
-      <span>© 2026 ACCOUNT OFFICE</span>
-      <span>Premium Account Management System</span>
-    </footer>
-  </main>
+<button class="outline-btn" onclick="window.print()">Print Dashboard</button>
+</div>
+</section>
+
+<section class="panel entries-panel" id="entries">
+<div class="panel-heading entries-heading">
+<div>
+<p class="eyebrow">TRANSACTION HISTORY</p>
+<h2>All Entries</h2>
+</div>
+<span class="record-count" id="recordCount">0 Records</span>
+</div>
+
+<div class="filters">
+<input type="search" id="search" placeholder="⌕ Search entries...">
+<select id="filterStatus">
+<option value="All">All Status</option>
+<option value="Paid">Paid</option>
+<option value="Pending">Pending</option>
+</select>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>NAME</th>
+<th>DATE</th>
+<th>METHOD</th>
+<th>AMOUNT</th>
+<th>STATUS</th>
+<th>ACTION</th>
+</tr>
+</thead>
+<tbody id="entriesBody">
+<tr><td colspan="6" class="empty">No entries added yet.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer>
+<span>© 2026 ACCOUNT OFFICE</span>
+<span>Premium Account Management System</span>
+</footer>
+
+</main>
 </div>
 
 <script>
-  const STORAGE_KEY = "accountOfficeEntries";
-  let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  let editingId = null;
+/* SUPABASE AUTHENTICATION */
+const SUPABASE_URL = "https://qggshmacssoccbcqrqyx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0JCH23ChShP-m7QSo2XtDw_mWPtYINc";
 
-  const $ = id => document.getElementById(id);
-  const money = value => "₹" + Number(value).toLocaleString("en-IN", {
-    maximumFractionDigits: 2
-  });
+const authClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-  $("todayDate").textContent = new Date().toLocaleDateString("en-IN", {
-    day: "2-digit", month: "short", year: "numeric"
-  });
-  $("date").value = new Date().toISOString().slice(0, 10);
+async function checkLogin() {
+  try {
+    const { data, error } = await authClient.auth.getSession();
 
-  function saveEntries() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-  }
-
-  function render() {
-    const total = entries.reduce((s, e) => s + Number(e.amount), 0);
-    const paid = entries.filter(e => e.status === "Paid");
-    const pending = entries.filter(e => e.status === "Pending");
-    const paidTotal = paid.reduce((s, e) => s + Number(e.amount), 0);
-    const pendingTotal = pending.reduce((s, e) => s + Number(e.amount), 0);
-
-    $("totalEntries").textContent = entries.length;
-    $("totalAmount").textContent = money(total);
-    $("paidAmount").textContent = money(paidTotal);
-    $("pendingAmount").textContent = money(pendingTotal);
-    $("paidCount").textContent = paid.length;
-    $("pendingCount").textContent = pending.length;
-    $("recordCount").textContent = entries.length + " Records";
-
-    const paidPercent = total ? paidTotal / total * 100 : 0;
-    $("paidProgress").style.width = paidPercent + "%";
-    $("pendingProgress").style.width = (total ? pendingTotal / total * 100 : 0) + "%";
-
-    const query = $("search").value.toLowerCase();
-    const status = $("filterStatus").value;
-
-    const filtered = entries.filter(e =>
-      (e.name.toLowerCase().includes(query) ||
-       e.description.toLowerCase().includes(query)) &&
-      (status === "All" || e.status === status)
-    );
-
-    $("entriesBody").innerHTML = filtered.length
-      ? filtered.map(e => `
-        <tr>
-          <td><strong>${escapeHTML(e.name)}</strong></td>
-          <td>${escapeHTML(e.date)}</td>
-          <td>${escapeHTML(e.method)}</td>
-          <td class="amount-cell">${money(e.amount)}</td>
-          <td><span class="status ${e.status.toLowerCase()}">${e.status}</span></td>
-          <td>
-            <button class="action-btn edit" onclick="editEntry('${e.id}')">Edit</button>
-            <button class="action-btn delete" onclick="deleteEntry('${e.id}')">Delete</button>
-          </td>
-        </tr>`).join("")
-      : '<tr><td colspan="6" class="empty">No matching entries found.</td></tr>';
-  }
-
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;",
-      '"': "&quot;", "'": "&#039;"
-    })[char]);
-  }
-
-  $("entryForm").addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const entry = {
-      id: editingId || String(Date.now()),
-      name: $("name").value.trim(),
-      amount: Number($("amount").value),
-      date: $("date").value,
-      method: $("paymentMethod").value,
-      status: $("status").value,
-      description: $("description").value.trim()
-    };
-
-    if (!entry.name || !entry.amount || entry.amount <= 0) {
-      alert("Please enter a valid name and amount.");
-      return;
+    if (error || !data.session) {
+      window.location.replace("./login.html");
+      return false;
     }
 
-    if (editingId) {
-      entries = entries.map(e => e.id === editingId ? entry : e);
-      editingId = null;
-      $("submitBtn").innerHTML = "＋ &nbsp; Save Entry";
-    } else {
-      entries.unshift(entry);
-    }
+    $("adminEmail").textContent = data.session.user.email;
+    document.body.style.visibility = "visible";
+    return true;
 
-    saveEntries();
-    render();
-    this.reset();
-    $("date").value = new Date().toISOString().slice(0, 10);
-    $("add-entry").scrollIntoView({ behavior: "smooth" });
-  });
+  } catch (error) {
+    window.location.replace("./login.html");
+    return false;
+  }
+}
 
-  window.editEntry = function(id) {
-    const e = entries.find(item => item.id === id);
-    if (!e) return;
+/* LOGOUT */
+$("logoutBtn").addEventListener("click", async function() {
+  this.disabled = true;
+  this.textContent = "Logging out...";
 
-    editingId = id;
-    $("name").value = e.name;
-    $("amount").value = e.amount;
-    $("date").value = e.date;
-    $("paymentMethod").value = e.method;
-    $("status").value = e.status;
-    $("description").value = e.description;
-    $("submitBtn").innerHTML = "✓ &nbsp; Update Entry";
-    $("add-entry").scrollIntoView({ behavior: "smooth" });
+  const { error } = await authClient.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    this.disabled = false;
+    this.textContent = "↪ Logout";
+    return;
+  }
+
+  window.location.replace("./login.html");
+});
+
+/* EXISTING DASHBOARD */
+const STORAGE_KEY = "accountOfficeEntries";
+let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+
+const money = value => "₹" + Number(value).toLocaleString("en-IN", {
+  maximumFractionDigits: 2
+});
+
+$("todayDate").textContent = new Date().toLocaleDateString("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric"
+});
+
+$("date").value = new Date().toISOString().slice(0, 10);
+
+function saveEntries() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+function render() {
+  const total = entries.reduce((s, e) => s + Number(e.amount), 0);
+  const paid = entries.filter(e => e.status === "Paid");
+  const pending = entries.filter(e => e.status === "Pending");
+
+  const paidTotal = paid.reduce((s, e) => s + Number(e.amount), 0);
+  const pendingTotal = pending.reduce((s, e) => s + Number(e.amount), 0);
+
+  $("totalEntries").textContent = entries.length;
+  $("totalAmount").textContent = money(total);
+  $("paidAmount").textContent = money(paidTotal);
+  $("pendingAmount").textContent = money(pendingTotal);
+  $("paidCount").textContent = paid.length;
+  $("pendingCount").textContent = pending.length;
+  $("recordCount").textContent = entries.length + " Records";
+
+  $("paidProgress").style.width = (total ? paidTotal / total * 100 : 0) + "%";
+  $("pendingProgress").style.width = (total ? pendingTotal / total * 100 : 0) + "%";
+
+  const query = $("search").value.toLowerCase();
+  const status = $("filterStatus").value;
+
+  const filtered = entries.filter(e =>
+    (e.name.toLowerCase().includes(query) ||
+    e.description.toLowerCase().includes(query)) &&
+    (status === "All" || e.status === status)
+  );
+
+  $("entriesBody").innerHTML = filtered.length
+    ? filtered.map(e => `
+      <tr>
+        <td><strong>${escapeHTML(e.name)}</strong></td>
+        <td>${escapeHTML(e.date)}</td>
+        <td>${escapeHTML(e.method)}</td>
+        <td class="amount-cell">${money(e.amount)}</td>
+        <td><span class="status ${e.status.toLowerCase()}">${escapeHTML(e.status)}</span></td>
+        <td>
+          <button class="action-btn edit" onclick="editEntry('${e.id}')">Edit</button>
+          <button class="action-btn delete" onclick="deleteEntry('${e.id}')">Delete</button>
+        </td>
+      </tr>`).join("")
+    : '<tr><td colspan="6" class="empty">No matching entries found.</td></tr>';
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+$("entryForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const entry = {
+    id: editingId || String(Date.now()),
+    name: $("name").value.trim(),
+    amount: Number($("amount").value),
+    date: $("date").value,
+    method: $("paymentMethod").value,
+    status: $("status").value,
+    description: $("description").value.trim()
   };
 
-  window.deleteEntry = function(id) {
-    if (!confirm("Are you sure you want to delete this entry?")) return;
-    entries = entries.filter(e => e.id !== id);
-    saveEntries();
-    render();
-  };
+  if (!entry.name || !entry.amount || entry.amount <= 0) {
+    alert("Please enter a valid name and amount.");
+    return;
+  }
 
-  $("search").addEventListener("input", render);
-  $("filterStatus").addEventListener("change", render);
+  if (editingId) {
+    entries = entries.map(e => e.id === editingId ? entry : e);
+    editingId = null;
+    $("submitBtn").innerHTML = "＋ &nbsp; Save Entry";
+  } else {
+    entries.unshift(entry);
+  }
 
+  saveEntries();
   render();
+  this.reset();
+  $("date").value = new Date().toISOString().slice(0, 10);
+  $("add-entry").scrollIntoView({ behavior: "smooth" });
+});
+
+window.editEntry = function(id) {
+  const e = entries.find(item => item.id === id);
+  if (!e) return;
+
+  editingId = id;
+  $("name").value = e.name;
+  $("amount").value = e.amount;
+  $("date").value = e.date;
+  $("paymentMethod").value = e.method;
+  $("status").value = e.status;
+  $("description").value = e.description;
+
+  $("submitBtn").innerHTML = "✓ &nbsp; Update Entry";
+  $("add-entry").scrollIntoView({ behavior: "smooth" });
+};
+
+window.deleteEntry = function(id) {
+  if (!confirm("Are you sure you want to delete this entry?")) return;
+
+  entries = entries.filter(e => e.id !== id);
+  saveEntries();
+  render();
+};
+
+$("search").addEventListener("input", render);
+$("filterStatus").addEventListener("change", render);
+
+/* START ONLY AFTER AUTH CHECK */
+checkLogin().then(isLoggedIn => {
+  if (isLoggedIn) render();
+});
 </script>
 
 </body>
