@@ -10,7 +10,6 @@
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
-
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ACCOUNT OFFICE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -20,28 +19,21 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-body { visibility: hidden; }
-
+body { visibility:hidden; }
 .logout-btn {
-  width:100%;
-  margin-top:18px;
-  padding:12px;
-  border:1px solid #713b48;
-  border-radius:9px;
-  background:#24131a;
-  color:#ff8295;
-  font-weight:700;
-  cursor:pointer;
+  width:100%; margin-top:18px; padding:12px;
+  border:1px solid #713b48; border-radius:9px;
+  background:#24131a; color:#ff8295;
+  font-weight:700; cursor:pointer;
 }
 .logout-btn:hover { background:#3b1823; }
 </style>
 </head>
 
 <body>
-
 <div class="app">
-<aside class="sidebar">
 
+<aside class="sidebar">
 <div class="brand">
 <div class="brand-icon">A</div>
 <div><h2>ACCOUNT</h2><span>OFFICE</span></div>
@@ -62,7 +54,6 @@ body { visibility: hidden; }
 </div>
 <button class="logout-btn" id="logoutBtn">↪ &nbsp; Logout</button>
 </div>
-
 </aside>
 
 <main class="main" id="dashboard">
@@ -93,19 +84,16 @@ body { visibility: hidden; }
 <h2 id="totalEntries">0</h2>
 <small>All recorded transactions</small>
 </div>
-
 <div class="stat-card purple">
 <div class="stat-top"><span>Total Amount</span><b>₹</b></div>
 <h2 id="totalAmount">₹0</h2>
 <small>Total transaction value</small>
 </div>
-
 <div class="stat-card orange">
 <div class="stat-top"><span>Pending Amount</span><b>◷</b></div>
 <h2 id="pendingAmount">₹0</h2>
 <small>Awaiting payment</small>
 </div>
-
 <div class="stat-card green">
 <div class="stat-top"><span>Paid Amount</span><b>✓</b></div>
 <h2 id="paidAmount">₹0</h2>
@@ -227,7 +215,7 @@ body { visibility: hidden; }
 </tr>
 </thead>
 <tbody id="entriesBody">
-<tr><td colspan="6" class="empty">No entries added yet.</td></tr>
+<tr><td colspan="6" class="empty">Loading entries...</td></tr>
 </tbody>
 </table>
 </div>
@@ -242,7 +230,7 @@ body { visibility: hidden; }
 </div>
 
 <script>
-/* SUPABASE CONFIGURATION */
+/* SUPABASE CONNECTION */
 
 const SUPABASE_URL = "https://qggshmacssoccbcqrqyx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0JCH23ChShP-m7QSo2XtDw_mWPtYINc";
@@ -252,34 +240,271 @@ const authClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-/* DOM HELPER - DEFINED BEFORE USE */
-
 const $ = id => document.getElementById(id);
 
-/* LOGIN CHECK */
+const STORAGE_KEY = "accountOfficeEntries";
 
-async function checkLogin() {
-  try {
-    const { data, error } = await authClient.auth.getSession();
+let entries = [];
+let editingId = null;
+let currentUser = null;
 
-    if (error || !data.session) {
-      window.location.replace("./login.html");
-      return false;
+const money = value => "₹" + Number(value || 0).toLocaleString("en-IN", {
+  maximumFractionDigits: 2
+});
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+/* LOAD AND MIGRATE DATA */
+
+async function loadEntries() {
+
+  const migrationKey = "accountOfficeMigrated_" + currentUser.id;
+
+  if (!localStorage.getItem(migrationKey)) {
+
+    let oldEntries = [];
+
+    try {
+      oldEntries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (!Array.isArray(oldEntries)) oldEntries = [];
+    } catch {
+      oldEntries = [];
     }
 
-    $("adminEmail").textContent = data.session.user.email || "Administrator";
-    document.body.style.visibility = "visible";
-    return true;
+    if (oldEntries.length > 0) {
 
-  } catch (error) {
-    window.location.replace("./login.html");
-    return false;
+      const oldData = oldEntries.map(e => ({
+        user_id: currentUser.id,
+        name: String(e.name || ""),
+        amount: Number(e.amount),
+        date: e.date,
+        payment_method: e.method || e.payment_method || "Other",
+        status: e.status || "Pending",
+        description: e.description || ""
+      }));
+
+      const { error } = await authClient
+        .from("entries")
+        .insert(oldData);
+
+      if (error) {
+        throw new Error("Old entries migration failed: " + error.message);
+      }
+    }
+
+    localStorage.setItem(migrationKey, "yes");
   }
+
+  const { data, error } = await authClient
+    .from("entries")
+    .select("id,name,amount,date,status,payment_method,description")
+    .eq("user_id", currentUser.id)
+    .order("id", { ascending: false });
+
+  if (error) throw error;
+
+  entries = (data || []).map(e => ({
+    id: String(e.id),
+    name: e.name || "",
+    amount: Number(e.amount),
+    date: e.date || "",
+    method: e.payment_method || "",
+    status: e.status || "Pending",
+    description: e.description || ""
+  }));
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
 }
+
+/* DASHBOARD SUMMARY */
+
+function render() {
+
+  const total = entries.reduce((s,e) => s + Number(e.amount), 0);
+  const paid = entries.filter(e => e.status === "Paid");
+  const pending = entries.filter(e => e.status === "Pending");
+
+  const paidTotal = paid.reduce((s,e) => s + Number(e.amount), 0);
+  const pendingTotal = pending.reduce((s,e) => s + Number(e.amount), 0);
+
+  $("totalEntries").textContent = entries.length;
+  $("totalAmount").textContent = money(total);
+  $("paidAmount").textContent = money(paidTotal);
+  $("pendingAmount").textContent = money(pendingTotal);
+
+  $("paidCount").textContent = paid.length;
+  $("pendingCount").textContent = pending.length;
+  $("recordCount").textContent = entries.length + " Records";
+
+  $("paidProgress").style.width =
+    (total ? paidTotal / total * 100 : 0) + "%";
+
+  $("pendingProgress").style.width =
+    (total ? pendingTotal / total * 100 : 0) + "%";
+
+  const query = $("search").value.toLowerCase();
+  const status = $("filterStatus").value;
+
+  const filtered = entries.filter(e =>
+    (e.name.toLowerCase().includes(query) ||
+    e.description.toLowerCase().includes(query)) &&
+    (status === "All" || e.status === status)
+  );
+
+  $("entriesBody").innerHTML = filtered.length
+    ? filtered.map(e => `
+      <tr>
+        <td><strong>${escapeHTML(e.name)}</strong></td>
+        <td>${escapeHTML(e.date)}</td>
+        <td>${escapeHTML(e.method)}</td>
+        <td class="amount-cell">${money(e.amount)}</td>
+        <td><span class="status ${e.status.toLowerCase()}">${escapeHTML(e.status)}</span></td>
+        <td>
+          <button class="action-btn edit" onclick="editEntry('${e.id}')">Edit</button>
+          <button class="action-btn delete" onclick="deleteEntry('${e.id}')">Delete</button>
+        </td>
+      </tr>`).join("")
+    : '<tr><td colspan="6" class="empty">No entries added yet.</td></tr>';
+}
+
+/* ADD AND UPDATE */
+
+$("entryForm").addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const btn = $("submitBtn");
+  const oldText = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+
+  const entry = {
+    user_id: currentUser.id,
+    name: $("name").value.trim(),
+    amount: Number($("amount").value),
+    date: $("date").value,
+    payment_method: $("paymentMethod").value,
+    status: $("status").value,
+    description: $("description").value.trim()
+  };
+
+  try {
+
+    if (!entry.name || !entry.amount || entry.amount <= 0) {
+      throw new Error("Please enter a valid name and amount.");
+    }
+
+    if (editingId !== null) {
+
+      const { error } = await authClient
+        .from("entries")
+        .update(entry)
+        .eq("id", editingId)
+        .eq("user_id", currentUser.id);
+
+      if (error) throw error;
+
+      editingId = null;
+
+    } else {
+
+      const { error } = await authClient
+        .from("entries")
+        .insert(entry);
+
+      if (error) throw error;
+    }
+
+    await loadEntries();
+    render();
+
+    this.reset();
+    $("date").value = new Date().toISOString().slice(0,10);
+    btn.innerHTML = "＋ &nbsp; Save Entry";
+
+    alert("Entry saved successfully!");
+
+  } catch(error) {
+    alert("Error: " + error.message);
+    btn.innerHTML = oldText;
+  }
+
+  btn.disabled = false;
+});
+
+/* EDIT */
+
+window.editEntry = function(id) {
+
+  const e = entries.find(item => item.id === String(id));
+  if (!e) return;
+
+  editingId = e.id;
+
+  $("name").value = e.name;
+  $("amount").value = e.amount;
+  $("date").value = e.date;
+  $("paymentMethod").value = e.method;
+  $("status").value = e.status;
+  $("description").value = e.description;
+
+  $("submitBtn").innerHTML = "✓ &nbsp; Update Entry";
+  $("add-entry").scrollIntoView({behavior:"smooth"});
+};
+
+/* DELETE */
+
+window.deleteEntry = async function(id) {
+
+  if (!confirm("Are you sure you want to delete this entry?")) return;
+
+  try {
+
+    const { error } = await authClient
+      .from("entries")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", currentUser.id);
+
+    if (error) throw error;
+
+    await loadEntries();
+    render();
+
+    alert("Entry deleted successfully!");
+
+  } catch(error) {
+    alert("Delete error: " + error.message);
+  }
+};
+
+/* SEARCH */
+
+$("search").addEventListener("input", render);
+$("filterStatus").addEventListener("change", render);
+
+/* DATE */
+
+$("todayDate").textContent = new Date().toLocaleDateString("en-IN", {
+  day:"2-digit",
+  month:"short",
+  year:"numeric"
+});
+
+$("date").value = new Date().toISOString().slice(0,10);
 
 /* LOGOUT */
 
 $("logoutBtn").addEventListener("click", async function() {
+
   this.disabled = true;
   this.textContent = "Logging out...";
 
@@ -295,168 +520,42 @@ $("logoutBtn").addEventListener("click", async function() {
   window.location.replace("./login.html");
 });
 
-/* EXISTING DASHBOARD DATA */
+/* START */
 
-const STORAGE_KEY = "accountOfficeEntries";
+async function startDashboard() {
 
-let entries = [];
+  try {
 
-try {
-  entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  if (!Array.isArray(entries)) entries = [];
-} catch (error) {
-  entries = [];
-}
+    const { data, error } = await authClient.auth.getSession();
 
-let editingId = null;
+    if (error || !data.session) {
+      window.location.replace("./login.html");
+      return;
+    }
 
-const money = value => "₹" + Number(value).toLocaleString("en-IN", {
-  maximumFractionDigits: 2
-});
+    currentUser = data.session.user;
 
-$("todayDate").textContent = new Date().toLocaleDateString("en-IN", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric"
-});
+    $("adminEmail").textContent = currentUser.email || "Administrator";
 
-$("date").value = new Date().toISOString().slice(0, 10);
+    await loadEntries();
+    render();
 
-function saveEntries() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-}
+    document.body.style.visibility = "visible";
 
-function render() {
-  const total = entries.reduce((s, e) => s + Number(e.amount), 0);
-  const paid = entries.filter(e => e.status === "Paid");
-  const pending = entries.filter(e => e.status === "Pending");
+  } catch(error) {
 
-  const paidTotal = paid.reduce((s, e) => s + Number(e.amount), 0);
-  const pendingTotal = pending.reduce((s, e) => s + Number(e.amount), 0);
+    document.body.style.visibility = "visible";
+    $("entriesBody").innerHTML =
+      '<tr><td colspan="6" class="empty">Unable to load data. ' +
+      escapeHTML(error.message) + '</td></tr>';
 
-  $("totalEntries").textContent = entries.length;
-  $("totalAmount").textContent = money(total);
-  $("paidAmount").textContent = money(paidTotal);
-  $("pendingAmount").textContent = money(pendingTotal);
-  $("paidCount").textContent = paid.length;
-  $("pendingCount").textContent = pending.length;
-  $("recordCount").textContent = entries.length + " Records";
-
-  $("paidProgress").style.width = (total ? paidTotal / total * 100 : 0) + "%";
-  $("pendingProgress").style.width = (total ? pendingTotal / total * 100 : 0) + "%";
-
-  const query = $("search").value.toLowerCase();
-  const status = $("filterStatus").value;
-
-  const filtered = entries.filter(e =>
-    (String(e.name || "").toLowerCase().includes(query) ||
-    String(e.description || "").toLowerCase().includes(query)) &&
-    (status === "All" || e.status === status)
-  );
-
-  $("entriesBody").innerHTML = filtered.length
-    ? filtered.map(e => `
-      <tr>
-        <td><strong>${escapeHTML(e.name)}</strong></td>
-        <td>${escapeHTML(e.date)}</td>
-        <td>${escapeHTML(e.method)}</td>
-        <td class="amount-cell">${money(e.amount)}</td>
-        <td><span class="status ${String(e.status).toLowerCase()}">${escapeHTML(e.status)}</span></td>
-        <td>
-          <button class="action-btn edit" onclick="editEntry('${e.id}')">Edit</button>
-          <button class="action-btn delete" onclick="deleteEntry('${e.id}')">Delete</button>
-        </td>
-      </tr>`).join("")
-    : '<tr><td colspan="6" class="empty">No matching entries found.</td></tr>';
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
-
-/* ADD / UPDATE ENTRY */
-
-$("entryForm").addEventListener("submit", function(event) {
-  event.preventDefault();
-
-  const entry = {
-    id: editingId || String(Date.now()),
-    name: $("name").value.trim(),
-    amount: Number($("amount").value),
-    date: $("date").value,
-    method: $("paymentMethod").value,
-    status: $("status").value,
-    description: $("description").value.trim()
-  };
-
-  if (!entry.name || !entry.amount || entry.amount <= 0) {
-    alert("Please enter a valid name and amount.");
-    return;
+    alert("Supabase Error: " + error.message);
   }
+}
 
-  if (editingId) {
-    entries = entries.map(e => e.id === editingId ? entry : e);
-    editingId = null;
-    $("submitBtn").innerHTML = "＋ &nbsp; Save Entry";
-  } else {
-    entries.unshift(entry);
-  }
-
-  saveEntries();
-  render();
-  this.reset();
-
-  $("date").value = new Date().toISOString().slice(0, 10);
-  $("add-entry").scrollIntoView({ behavior: "smooth" });
-});
-
-/* EDIT ENTRY */
-
-window.editEntry = function(id) {
-  const e = entries.find(item => item.id === id);
-  if (!e) return;
-
-  editingId = id;
-  $("name").value = e.name;
-  $("amount").value = e.amount;
-  $("date").value = e.date;
-  $("paymentMethod").value = e.method;
-  $("status").value = e.status;
-  $("description").value = e.description;
-
-  $("submitBtn").innerHTML = "✓ &nbsp; Update Entry";
-  $("add-entry").scrollIntoView({ behavior: "smooth" });
-};
-
-/* DELETE ENTRY */
-
-window.deleteEntry = function(id) {
-  if (!confirm("Are you sure you want to delete this entry?")) return;
-
-  entries = entries.filter(e => e.id !== id);
-  saveEntries();
-  render();
-};
-
-/* SEARCH AND FILTER */
-
-$("search").addEventListener("input", render);
-$("filterStatus").addEventListener("change", render);
-
-/* START AFTER LOGIN */
-
-checkLogin().then(isLoggedIn => {
-  if (isLoggedIn) render();
-});
+startDashboard();
 
 </script>
-
 </body>
 </html>
 
